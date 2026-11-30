@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
-import { api } from '../api/apiClient';
+import { api, clearAuthTokens, getRefreshToken } from '../api/apiClient';
 
 export interface User {
   id: string;
@@ -42,6 +42,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     checkAuth();
 
     const handleSessionExpired = () => {
+      clearAuthTokens();
       setUser(null);
     };
 
@@ -57,10 +58,12 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const logout = async () => {
     try {
-      await api.post('/auth/logout');
+      const refreshToken = getRefreshToken();
+      await api.post('/auth/logout', { refreshToken });
     } catch {
       // Ignore network errors on logout
     } finally {
+      clearAuthTokens();
       setUser(null);
     }
   };

@@ -69,7 +69,9 @@ export async function signup(req: Request, res: Response, next: NextFunction): P
         id: user._id,
         email: user.email,
         name: user.name
-      }
+      },
+      accessToken,
+      refreshToken
     });
   } catch (err) {
     next(err);
@@ -105,7 +107,9 @@ export async function login(req: Request, res: Response, next: NextFunction): Pr
         id: user._id,
         email: user.email,
         name: user.name
-      }
+      },
+      accessToken,
+      refreshToken
     });
   } catch (err) {
     next(err);
@@ -114,7 +118,7 @@ export async function login(req: Request, res: Response, next: NextFunction): Pr
 
 export async function refresh(req: Request, res: Response, next: NextFunction): Promise<void> {
   try {
-    const refreshToken = req.cookies?.refreshToken;
+    const refreshToken = req.cookies?.refreshToken || req.body?.refreshToken;
     if (!refreshToken) {
       res.status(401).json({ error: 'No refresh token provided.' });
       return;
@@ -158,7 +162,11 @@ export async function refresh(req: Request, res: Response, next: NextFunction): 
     await storeRefreshToken(user._id, newRefreshToken);
     setTokenCookies(res, newAccessToken, newRefreshToken);
 
-    res.status(200).json({ message: 'Session refreshed.' });
+    res.status(200).json({
+      message: 'Session refreshed.',
+      accessToken: newAccessToken,
+      refreshToken: newRefreshToken
+    });
   } catch (err) {
     next(err);
   }
@@ -166,7 +174,7 @@ export async function refresh(req: Request, res: Response, next: NextFunction): 
 
 export async function logout(req: Request, res: Response, next: NextFunction): Promise<void> {
   try {
-    const refreshToken = req.cookies?.refreshToken;
+    const refreshToken = req.cookies?.refreshToken || req.body?.refreshToken;
     if (refreshToken) {
       const hashed = hashToken(refreshToken);
       await RefreshToken.deleteOne({ tokenHash: hashed });

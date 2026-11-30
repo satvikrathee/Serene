@@ -46,6 +46,16 @@ export function setTokenCookies(res: Response, accessToken: string, refreshToken
 }
 
 export function clearTokenCookies(res: Response) {
-  res.clearCookie('accessToken', { ...config.cookieOptions, maxAge: 0 });
-  res.clearCookie('refreshToken', { ...config.cookieOptions, maxAge: 0 });
+  res.clearCookie('accessToken', {
+    httpOnly: config.cookieOptions.httpOnly,
+    secure: config.cookieOptions.secure,
+    sameSite: config.cookieOptions.sameSite,
+    path: config.cookieOptions.path
+  });
+  res.clearCookie('refreshToken', {
+    httpOnly: config.cookieOptions.httpOnly,
+    secure: config.cookieOptions.secure,
+    sameSite: config.cookieOptions.sameSite,
+    path: config.cookieOptions.path
+  });
 }
