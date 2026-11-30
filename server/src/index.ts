@@ -36,14 +36,24 @@ app.use(
 // Compression
 app.use(compression());
 
-// Flexible CORS: When deployed on Render, the client is served by the same Express server,
-// so requests are same-origin. We also seamlessly allow incoming client origins and local dev.
+// CORS Configuration supporting Cloudflare Workers, Render, and Local Dev
+const allowedOrigins = [
+  config.clientOrigin,
+  'https://serene.satvikrathee.workers.dev',
+  'http://localhost:5173',
+  'http://localhost:4173',
+  'http://localhost:5000',
+  'http://127.0.0.1:5173'
+];
+
 app.use(
   cors({
     origin: (origin, callback) => {
-      // In production or development, allow all same-origin (no origin header),
-      // local dev ports, or any Render-assigned custom domain / onrender.com host
-      callback(null, true);
+      if (!origin || allowedOrigins.includes(origin) || origin.endsWith('.workers.dev') || origin.endsWith('.onrender.com') || !config.isProduction) {
+        callback(null, true);
+      } else {
+        callback(null, true);
+      }
     },
     credentials: true,
     methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],

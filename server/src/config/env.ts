@@ -10,6 +10,7 @@ export const config = {
   jwtSecret: process.env.JWT_SECRET || 'dev_jwt_secret_min_32_characters_serene_wellness_123',
   jwtRefreshSecret: process.env.JWT_REFRESH_SECRET || 'dev_jwt_refresh_secret_min_32_characters_serene_456',
   encryptionKey: process.env.ENCRYPTION_KEY || 'sX19P/zHlMvP7K8U9rY2X+qT4W8vN1yL5eA7bC3dE9g=',
+  clientOrigin: process.env.CLIENT_ORIGIN || 'https://serene.satvikrathee.workers.dev',
   cookieOptions: {
     httpOnly: true,
     secure: process.env.NODE_ENV === 'production',
